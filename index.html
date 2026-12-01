@@ -257,6 +257,13 @@ html[data-theme="dark"] .qFeed.bad{color:#FF9B8A}
 #extractIn{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px;
   border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical;outline:none;line-height:1.7}
 #extractIn:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,212,0,.28)}
+
+/* v8b：数据安全提示 + 自动备份提醒 */
+.safetyHint{display:flex;align-items:center;gap:10px;margin-top:10px;padding:7px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12.5px;color:var(--muted);line-height:1.6;flex-wrap:wrap}
+.safetyHint b{color:var(--ink)}
+.safetyHint .x{margin-left:auto;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:1px 9px;font-size:12px;background:transparent;color:var(--muted);font-family:inherit}
+#backupBar{border-color:#C0714A}
+
 </style>
 <script src="wordnet-data.js"></script>
 <script src="tatoeba-data.js"></script>
@@ -334,10 +341,19 @@ html[data-theme="dark"] .qFeed.bad{color:#FF9B8A}
       <button class="sample" data-w="free">free</button>
       <button class="sample" data-w="study">study</button>
     </div>
+    <div class="hint safetyHint" id="safetyHint">
+      <span><b>学习数据只存在本机浏览器</b>（不会上传）。建议每 7 天「导出备份」一次，或安装到桌面，避免换设备 / 清理浏览器后丢失。</span>
+      <button class="x" id="safetyHintX" type="button">知道了</button>
+    </div>
     <div class="dueBar" id="dueBar" style="display:none">
       <b id="dueText">今天有 0 个词待复习</b>
       <button class="ghost" id="dueBtn">开始复习</button>
       <span id="dueNote" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div class="dueBar" id="backupBar" style="display:none">
+      <b id="backupText"></b>
+      <button class="ghost" id="backupNow">导出备份</button>
+      <button class="ghost" id="backupSnooze">3 天后再提醒</button>
     </div>
   </div>
 
@@ -4104,6 +4120,9 @@ window.addEventListener('DOMContentLoaded', function(){
   try { v5ApplyHash(); } catch (e){ document.documentElement.setAttribute('data-v5err', String(e)); }
   updateDueBar();
   updateWbCount();
+  v8bBind();
+  updateBackupReminder();
+  try { if (localStorage.getItem('wt4:sawHint') === '1'){ const h = $('safetyHint'); if (h) h.style.display = 'none'; } } catch(e){}
   setTimeout(v4bDump, 150);
   setTimeout(v4bDump, 900);
 });
@@ -4649,6 +4668,7 @@ function updateDueBar(){
   window.__v4b = window.__v4b || {};
   window.__v4b.due = { count: list.length, list: list.slice(0, 30), today: vbToday(),
     text: txt ? txt.textContent : '', visible: !!(bar && bar.style.display !== 'none') };
+  if (typeof updateBackupReminder === 'function') updateBackupReminder();
 }
 function openPanel(which){
   ['pracPanel', 'wbPanel', 'weekPanel', 'setPanel'].forEach(function(id){
@@ -4996,6 +5016,7 @@ function backupExport(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
   toast('已导出学习数据备份');
+  if (typeof markBackupDone === 'function') markBackupDone();
   window.__v4b = window.__v4b || {};
   window.__v4b.exportProbe = { kind: 'backup', app: payload.app, words: Object.keys(payload.words).length, hist: payload.history.length };
 }
@@ -5033,6 +5054,7 @@ function backupImportFile(file){
       setMsg('导入完成：合并 ' + added.length + ' 个新词条（含对已有词条的覆盖），现共 ' +
         Object.keys(DB).length + ' 个词、' + HIST.length + ' 条历史。');
       toast('导入完成');
+      if (typeof markBackupDone === 'function') markBackupDone();
       window.__v4b = window.__v4b || {};
       window.__v4b.importProbe = { before: before, added: added.length, after: Object.keys(DB).length, hist: HIST.length };
     } catch (e){
@@ -5197,6 +5219,54 @@ function v5ApplyHash(){
   if (!pe){ const p = document.createElement('pre'); p.id = 'v5probe'; p.style.display = 'none'; document.body.appendChild(p); pe = p; }
   pe.textContent = JSON.stringify(probe);
   document.documentElement.setAttribute('data-v5', 'ready');
+}
+
+
+/* ===== v8b：自动备份提醒 + 数据安全提示 ===== */
+const VB_K_BACKUP = 'wt4:backup';
+function backupMeta(){
+  try { const o = JSON.parse(localStorage.getItem(VB_K_BACKUP) || 'null'); return (o && typeof o === 'object') ? o : {}; }
+  catch(e){ return {}; }
+}
+function backupMetaWrite(o){
+  try { localStorage.setItem(VB_K_BACKUP, JSON.stringify(o)); } catch(e){}
+}
+function markBackupDone(){
+  backupMetaWrite({ t: vbToday(), n: Object.keys(DB).length, snooze: '' });
+  updateBackupReminder();
+}
+function snoozeBackup(days){
+  const m = backupMeta();
+  backupMetaWrite({ t: m.t || '', n: m.n || 0, snooze: dayAdd(vbToday(), days || 3) });
+  updateBackupReminder();
+}
+function updateBackupReminder(){
+  const bar = $('backupBar'); if (!bar) return;
+  const n = Object.keys(DB).length;
+  if (!n){ bar.style.display = 'none'; return; }
+  const m = backupMeta();
+  const today = vbToday();
+  if (m.snooze && m.snooze >= today){ bar.style.display = 'none'; return; }
+  const last = m.t || ''; const lastN = m.n || 0;
+  let reason = '';
+  if (!last) reason = '还没有备份过';
+  else if (dayDiff(today, last) >= 7) reason = '距上次备份已 ' + dayDiff(today, last) + ' 天';
+  else if (n - lastN >= 20) reason = '自上次备份新增了 ' + (n - lastN) + ' 个词';
+  if (!reason){ bar.style.display = 'none'; return; }
+  const t = $('backupText');
+  if (t) t.textContent = '你有 ' + n + ' 个词的学习记录，' + reason + '，建议导出备份';
+  bar.style.display = 'flex';
+  window.__v4b = window.__v4b || {};
+  window.__v4b.backupReminder = { words: n, reason: reason, lastBackup: last, snooze: m.snooze || '' };
+}
+function v8bBind(){
+  const click = function(id, fn){ const e = $(id); if (e) e.addEventListener('click', fn); };
+  click('backupNow', function(){ backupExport(); });
+  click('backupSnooze', function(){ snoozeBackup(3); });
+  click('safetyHintX', function(){
+    const h = $('safetyHint'); if (h) h.style.display = 'none';
+    try { localStorage.setItem('wt4:sawHint', '1'); } catch(e){}
+  });
 }
 
 /* ---------------- 10 自查数据 ---------------- */
