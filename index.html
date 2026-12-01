@@ -17,12 +17,12 @@
 <title>单词树 v7 · 可点击生根 · 发音 · 移动端适配（ECDICT 简中 + WordNet 英英）</title>
 <style>
 :root{
-  --bg:#FBF8EA; --panel:#FFFDF4; --ink:#33220A; --muted:#7A6644;
-  --brand:#5A3A0E; --accent:#FFD400; --line:#DCCDA6; --btnInk:#FBF8EA;
+  --bg:#FBF8EA; --panel:#FFFDF6; --ink:#2E1D08; --muted:#665231;
+  --brand:#4E3108; --accent:#FFD400; --line:#D5C59C; --btnInk:#FBF8EA;
 }
 html[data-theme="dark"]{
-  --bg:#14100A; --panel:#241A0C; --ink:#FBF8EA; --muted:#C9B48A;
-  --brand:#FFD400; --accent:#FFD400; --line:#3E3018; --btnInk:#14100A;
+  --bg:#14100A; --panel:#261C0E; --ink:#FBF8EA; --muted:#D6C49E;
+  --brand:#FFD400; --accent:#FFD400; --line:#48381F; --btnInk:#14100A;
 }
 *{box-sizing:border-box}
 body{
@@ -36,7 +36,7 @@ body{
 h1{margin:0;font-size:23px;letter-spacing:.5px;color:var(--brand)}
 .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.lab{font-size:12.5px;color:var(--muted)}
+.lab{font-size:13px;color:var(--muted)}
 .tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .tab{background:transparent;border:0;padding:8px 16px;font-size:14px;color:var(--ink);cursor:pointer;font-family:inherit}
 .tab.on{background:var(--brand);color:var(--btnInk);font-weight:700}
@@ -73,7 +73,7 @@ html[data-theme="dark"] .status.err{color:#FF9B8A}
   border:1px dashed var(--line);background:transparent;color:var(--muted);
 }
 .sample:hover{color:var(--brand);border-color:var(--brand)}
-.hint{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.7}
 /* v4a：面包屑 */
 .crumbs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:13px}
 .crumb{
@@ -87,17 +87,41 @@ html[data-theme="dark"] .status.err{color:#FF9B8A}
 .stage{margin-top:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
 .host{width:100%}
 .host svg{display:block;width:100%;height:auto;max-width:100%}
-.host svg .nd{cursor:pointer;transition:opacity .16s ease}
-.host svg.dimmed .nd{opacity:.3}
-.host svg .nd.hot{opacity:1;filter:drop-shadow(0 0 6px rgba(255,170,0,.95))}
-.host svg .nd.hot rect{stroke-width:2.4}
-html[data-theme="dark"] .host svg .nd.hot{filter:drop-shadow(0 0 7px rgba(255,212,0,.95))}
+.host svg .nd{cursor:pointer;transition:opacity .16s ease,filter .18s ease}
+.host svg.dimmed .nd{opacity:.34}
+.host svg .nd.hot{opacity:1;filter:drop-shadow(0 5px 11px rgba(74,47,8,.20))}
+.host svg .nd.hot rect{stroke-width:1.8}
+.host svg .nd text[data-r="word"]{
+  transition:transform .18s cubic-bezier(.2,.75,.25,1);
+  transform-box:fill-box;transform-origin:center;
+}
+.host svg .nd.hot text[data-r="word"]{transform:scale(1.26)}
+.host svg .nd.hot[data-k="main"] text[data-r="word"]{transform:scale(1.14)}
+html[data-theme="dark"] .host svg .nd.hot{filter:drop-shadow(0 5px 12px rgba(255,212,0,.20))}
+@media (prefers-reduced-motion:reduce){
+  .host svg .nd,.host svg .nd text[data-r="word"]{transition:none}
+  .host svg .nd.hot text[data-r="word"]{transform:none}
+}
 .empty{
   min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;
   padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14.5px;line-height:1.9;
 }
 .empty.err{border-color:#C0714A;color:#8C3A16}
 html[data-theme="dark"] .empty.err{border-color:#8C5A3C;color:#F6C7AC}
+.emptyTree{display:flex;flex-direction:column;align-items:center;gap:12px}
+.emptyTree svg{width:210px;height:auto;opacity:.9}
+.emptyTree .lead{font-size:15px;color:var(--ink);font-weight:700}
+.emptyTree .sub{font-size:13px;color:var(--muted)}
+.emptyTree .picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.emptyTree .picks .sample{font-size:13px;padding:6px 12px;color:var(--ink);border-style:solid}
+.legendBox{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px 12px;font-size:12.5px;color:var(--muted)}
+.legendBox summary{cursor:pointer;color:var(--ink);font-weight:700;list-style:none}
+.legendBox summary::-webkit-details-marker{display:none}
+.legendBox summary::before{content:'＋';display:inline-block;width:16px;color:var(--brand)}
+.legendBox[open] summary::before{content:'－'}
+.legendBox .legendGrid{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;line-height:1.8}
+.legendBox .lgItem{display:flex;align-items:center;gap:6px}
+.legendBox .lgSwatch{width:12px;height:12px;border-radius:3px;border:1px solid var(--line);display:inline-block}
 #audit{display:none}
 /* v4a：整句朗读逐词高亮条 */
 .ttsbar{
@@ -385,6 +409,10 @@ html[data-theme="dark"] .qFeed.bad{color:#FF9B8A}
   <div class="stage">
     <div class="host" id="host"></div>
   </div>
+  <details class="legendBox" id="legendBox" style="display:none">
+    <summary>图例与读法说明</summary>
+    <div class="legendGrid" id="legendGrid"></div>
+  </details>
   <div id="ttsBar" class="ttsbar" style="display:none"></div>
   <pre id="audit" style="display:none"></pre>
   <pre id="v4bProbe" style="display:none"></pre>
@@ -1982,30 +2010,30 @@ function homophonesOf(w, famSet){
 /* ============ 9 主题 / 字号 ============ */
 const PAL = {
   light: {
-    bg: '#FBF8EA', panel: '#FFFDF4', ink: '#33220A', sub: '#7A6644', brand: '#5A3A0E', accent: '#FFD400',
-    line: '#DCCDA6', card: '#FFFDF4', cardLine: '#E6D9B8', dot: '#5A3A0E',
-    fam: { fill: '#FFF4CE', stroke: '#D2A93E', text: '#4A2F08', head: '#F6D849', headText: '#4A2F08' },
-    ant: { fill: '#F8E2D5', stroke: '#C0714A', text: '#5A2A12', head: '#EFC3A8', headText: '#5A2A12' },
-    syn: { fill: '#DCE9F7', stroke: '#6E93C4', text: '#1E3552', head: '#BBD3EC', headText: '#1E3552' },
-    comp: { fill: '#E4F0DA', stroke: '#7FA066', text: '#2C3D1E', head: '#C6DDB4', headText: '#2C3D1E' },
-    conf: { fill: '#EDEAE2', stroke: '#9C9384', text: '#3A352C', head: '#DCD6C8', headText: '#3A352C' },
-    homo: { fill: '#EFE4F6', stroke: '#8B6BAE', text: '#3A2350', head: '#DDCBEC', headText: '#3A2350' },
-    tag: { fill: '#FFF1B8', stroke: '#C9A227', text: '#5A3A0E' },
-    stress: '#A8321E',
-    legendText: '#6B5734'
+    bg: '#FBF8EA', panel: '#FFFDF6', ink: '#2E1D08', sub: '#665231', brand: '#4E3108', accent: '#FFD400',
+    line: '#D5C59C', card: '#FFFDF6', cardLine: '#DCCDA6', dot: '#4E3108',
+    fam: { fill: '#FFF2C4', stroke: '#B8871B', text: '#402806', head: '#F2C63A', headText: '#402806' },
+    ant: { fill: '#F7D9C6', stroke: '#A94F2B', text: '#4A1F0D', head: '#E7B392', headText: '#4A1F0D' },
+    syn: { fill: '#D5E5F6', stroke: '#3F6FA6', text: '#17304E', head: '#A8C8E8', headText: '#17304E' },
+    comp: { fill: '#DDEDD1', stroke: '#5B8747', text: '#243618', head: '#B7D6A4', headText: '#243618' },
+    conf: { fill: '#E8E3D8', stroke: '#887E6A', text: '#332E24', head: '#D3CBBB', headText: '#332E24' },
+    homo: { fill: '#E9DDF3', stroke: '#73509B', text: '#31204A', head: '#D2BEE6', headText: '#31204A' },
+    tag: { fill: '#FFEBA3', stroke: '#B18A16', text: '#4E3108' },
+    stress: '#A32B16',
+    legendText: '#5A462A'
   },
   dark: {
-    bg: '#14100A', panel: '#241A0C', ink: '#FBF8EA', sub: '#C9B48A', brand: '#FFD400', accent: '#FFD400',
-    line: '#3E3018', card: '#1E1609', cardLine: '#43331A', dot: '#FFD400',
-    fam: { fill: '#3A2A0C', stroke: '#A5811F', text: '#FBF3DC', head: '#5A4410', headText: '#FFE79A' },
-    ant: { fill: '#3A2118', stroke: '#A6603F', text: '#FBE9DF', head: '#54301F', headText: '#F6C7AC' },
-    syn: { fill: '#1B2A3C', stroke: '#4E7AA8', text: '#E6F0FA', head: '#24384E', headText: '#BCD8F2' },
-    comp: { fill: '#1F2C1A', stroke: '#5F8552', text: '#E8F3DE', head: '#2A3D22', headText: '#CBE4BB' },
-    conf: { fill: '#241F17', stroke: '#7A7059', text: '#E8E2D4', head: '#2F281C', headText: '#DCD4C0' },
-    homo: { fill: '#251B33', stroke: '#7E62A6', text: '#EDE3F8', head: '#392A4E', headText: '#DCCBEC' },
-    tag: { fill: '#3E3110', stroke: '#C9A227', text: '#FFE79A' },
+    bg: '#14100A', panel: '#261C0E', ink: '#FBF8EA', sub: '#D6C49E', brand: '#FFD400', accent: '#FFD400',
+    line: '#48381F', card: '#21180B', cardLine: '#4B3A20', dot: '#FFD400',
+    fam: { fill: '#3B2B0B', stroke: '#C0952A', text: '#FFF3D6', head: '#5C4410', headText: '#FFE79A' },
+    ant: { fill: '#3D2117', stroke: '#C9774F', text: '#FCE8DD', head: '#57301E', headText: '#FFD2B8' },
+    syn: { fill: '#182A40', stroke: '#6A9BD0', text: '#E8F2FD', head: '#243B55', headText: '#CBE4FA' },
+    comp: { fill: '#1E2D18', stroke: '#79A565', text: '#EAF5E0', head: '#2B4021', headText: '#D3EDC4' },
+    conf: { fill: '#262118', stroke: '#93886C', text: '#EAE4D4', head: '#322B1E', headText: '#DED5BE' },
+    homo: { fill: '#271B38', stroke: '#A07BCB', text: '#F0E6FA', head: '#3B2A53', headText: '#E6D3F7' },
+    tag: { fill: '#40320F', stroke: '#D0A62B', text: '#FFE79A' },
     stress: '#FF9B85',
-    legendText: '#C9B48A'
+    legendText: '#D6C49E'
   }
 };
 const FONT_SCALES = { small: 0.86, mid: 1.0, large: 1.16, xlarge: 1.34 };
@@ -2216,9 +2244,9 @@ function metrics(){
   const k = FONT_SCALES[S.font] || 1;
   return {
     k: k,
-    word: 44 * k, ipa: 17 * k, bannerZh: 17.5 * k, chip: 13.5 * k,
-    secHead: 16.5 * k, leafW: 18 * k, leafIpa: 12.5 * k, leafZh: 13.5 * k,
-    cardTitle: 18.5 * k, cardBody: 14.2 * k, legend: 13 * k,
+    word: 44 * k, ipa: 17.5 * k, bannerZh: 18 * k, chip: 14 * k,
+    secHead: 17 * k, leafW: 19.5 * k, leafIpa: 13.2 * k, leafZh: 14.2 * k,
+    cardTitle: 19 * k, cardBody: 14.6 * k, legend: 13.5 * k,
     gap: 10 * k
   };
 }
@@ -2254,7 +2282,9 @@ function leafBlock(sc, word, M, pal, col, boxW, boxX, boxY, kind, note){
   addRect(sc, boxX, boxY, boxW, h, 9, tierFill(word, col), col.stroke, 1.2);
   let y = boxY + 8 + M.leafW * 0.92;
   setTag(word, kind, 'word');
-  addText(sc, boxX + boxW / 2, y, word, M.leafW, 700, col.text, 'middle');
+  const wordW = tw(word, M.leafW, 700);
+  const wordSize = wordW > boxW - 56 ? Math.max(12, M.leafW * (boxW - 56) / wordW) : M.leafW;
+  addText(sc, boxX + boxW / 2, y, word, wordSize, 700, col.text, 'middle');
   if (ipa){
     y += M.leafIpa * 1.3;
     setTag(word, kind, 'ipa');
@@ -2333,7 +2363,7 @@ function leafWidthNeeded(list, M, capW){
       tw(list[i], M.leafW, 700),
       ipa ? tw(ipa, M.leafIpa, 400) : 0,
       zh ? Math.min(tw(zh, M.leafZh, 400), capW * 0.92) : 0
-    ) + 22;
+    ) + 56;
     if (ww > mx) mx = ww;
   }
   return Math.min(mx, capW);
@@ -2366,6 +2396,29 @@ function drawTagChips(sc, lay, cx, topY, pal){
       addText(sc, x + it.w / 2, y + lay.ch / 2 + lay.fs * 0.36, it.n, lay.fs, 700, pal.tag.text, 'middle');
       x += it.w + lay.gp;
     }
+  }
+}
+
+/* v8：有机树布局辅助 —— 全部由词本身派生，保证同一词每次渲染一致 */
+function wordJitter(word, span){
+  const s = String(word || '');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (((h >>> 0) % 2001) / 1000 - 1) * span;
+}
+function branchPath(x1, y1, x2, y2){
+  const f = function(v){ return Number(v).toFixed(1); };
+  const dy = Math.max(16, (y2 - y1) * 0.56);
+  const sway = (x2 - x1) * 0.18;
+  return 'M ' + f(x1) + ' ' + f(y1) + ' C ' + f(x1 + sway) + ' ' + f(y1 + dy) +
+    ' ' + f(x2 - sway) + ' ' + f(y2 - dy) + ' ' + f(x2) + ' ' + f(y2);
+}
+function tiltItems(sc, from, cx, cy, deg){
+  if (!deg) return;
+  for (let i = from; i < sc.items.length; i++){
+    sc.items[i].rot = deg;
+    sc.items[i].rcx = cx;
+    sc.items[i].rcy = cy;
   }
 }
 
@@ -2422,26 +2475,31 @@ function layoutTree(a, opt){
   setTag(null);
   const bannerBottom = y + bh;
 
-  /* ---- 分层叶子 ---- */
+  /* ---- 分层叶子：层宽由词的数量与内容决定，不再线性收窄 ---- */
   const secs = a.sections || [];
   const n = secs.length;
   const secInfo = [];
-  let cursor = bannerBottom + M.gap * 2.4 + 12;
+  const capW = W * 0.94;
+  let cursor = bannerBottom + M.gap * 2.6 + 16;
 
   for (let i = 0; i < n; i++){
     const sec = secs[i];
     const col = secColors(sec.kind, pal);
-    const frac = n > 1 ? (0.94 - (0.94 - 0.42) * (i / (n - 1))) : 0.94;
-    const secW = W * frac;
+    const lw0 = leafWidthNeeded(sec.list, M, Math.min(240 * M.k, capW * 0.9));
+    const gap = M.gap;
+    const maxCols = Math.max(1, Math.floor((capW + gap) / (lw0 + gap)));
+    const cols = Math.max(1, Math.min(maxCols, Math.ceil(Math.sqrt(Math.max(1, sec.list.length) / 1.35))));
+    const secW = Math.max(W * 0.44, Math.min(lw0 * cols + gap * (cols - 1) + 18, capW));
+    const lw = Math.min(240 * M.k, Math.max(lw0, (secW - 18 - gap * (cols - 1)) / cols));
     const title = sec.title + ' · ' + sec.list.length;
     const chipH = M.secHead * 1.95;
     const chipW = tw(title, M.secHead, 700) + 30;
+    const headShift = wordJitter(sec.kind + i, Math.min(18 * M.k, Math.max(0, (W - secW) / 2)));
+    const headX = cx + headShift;
+    const leafShift = headShift * 0.45;
     const headerTop = cursor;
     const headerCy = headerTop + chipH / 2;
-
-    const lw = leafWidthNeeded(sec.list, M, Math.min(240 * M.k, secW * 0.92));
-    const gap = M.gap;
-    let rowY = headerTop + chipH + M.gap * 1.15;
+    let rowY = headerTop + chipH + M.gap * 1.3;
     let idx = 0;
     const centers = [];
     const rowTops = [];
@@ -2449,7 +2507,7 @@ function layoutTree(a, opt){
     if (!sec.list.length){
       const eh = Math.max(22, M.leafZh * 2.1);
       setTag(a.word, sec.kind, 'empty');
-      addText(sc, cx, rowY + eh * 0.64, sec.emptyText || '无数据', Math.max(12, M.leafZh * 0.95), 400, col.stroke, 'middle', 0.92);
+      addText(sc, headX, rowY + eh * 0.64, sec.emptyText || '无数据', Math.max(12, M.leafZh * 0.95), 400, col.stroke, 'middle', 0.92);
       setTag(null);
       rowY += eh;
     }
@@ -2457,131 +2515,100 @@ function layoutTree(a, opt){
       const row = [];
       let used = 0;
       while (idx < sec.list.length){
-        if (row.length && used + lw > secW) break;
+        if (row.length && (row.length >= cols || used + lw > secW)) break;
         row.push(sec.list[idx]); used += lw + gap; idx++;
       }
       const usedW = row.length * lw + (row.length - 1) * gap;
-      const startX = cx - usedW / 2;
+      const startX = headX + leafShift - usedW / 2;
       let rowH = 0;
+      const spots = [];
       for (let j = 0; j < row.length; j++){
-        const bx = startX + j * (lw + gap);
+        const bx = startX + j * (lw + gap) + wordJitter(row[j] + i, Math.min(5 * M.k, gap * 0.55));
+        const by = rowY + wordJitter(row[j] + 'y' + i, Math.min(2.4 * M.k, gap * 0.28));
         const nt = (sec.notes && sec.notes[row[j]]) ? sec.notes[row[j]] : '';
         const lh = leafHeight(row[j], M, lw, nt);
         if (lh > rowH) rowH = lh;
-        leafBlock(sc, row[j], M, pal, col, lw, bx, rowY, sec.kind, nt);
+        const before = sc.items.length;
+        leafBlock(sc, row[j], M, pal, col, lw, bx, by, sec.kind, nt);
+        tiltItems(sc, before, bx + lw / 2, by + lh / 2, wordJitter(row[j] + 't' + i, 1.6));
         centers.push(bx + lw / 2);
+        spots.push({ x: bx + lw / 2, y: by, h: lh, word: row[j] });
       }
-      rowTops.push({ y: rowY, h: rowH, count: row.length, startX: startX, lw: lw, gap: gap, words: row.slice() });
-      rowY += rowH + M.gap * 0.85;
+      rowTops.push({ y: rowY, h: rowH, count: row.length, startX: startX, lw: lw, gap: gap,
+        words: row.slice(), spots: spots });
+      rowY += rowH + M.gap * 1.05;
     }
     secInfo.push({ i: i, kind: sec.kind, secW: secW, headerTop: headerTop, headerCy: headerCy, chipH: chipH,
-      chipW: chipW, title: title, col: col, centers: centers, rowTops: rowTops, bottom: rowY });
-    cursor = rowY + M.gap * 1.6;
+      chipW: chipW, title: title, col: col, centers: centers, rowTops: rowTops, bottom: rowY, headX: headX });
+    cursor = rowY + M.gap * 1.5;
   }
   const lastBottom = cursor;
 
-  /* ---- 漏斗侧壁（先画，压在内容下）---- */
+  /* ---- 柔和枝干：贝塞尔曲线代替直角折线 ---- */
   if (secInfo.length){
-    const leftPts = [[cx - bw / 2, bannerBottom]];
-    const rightPts = [[cx + bw / 2, bannerBottom]];
-    for (let i = 0; i < secInfo.length; i++){
-      leftPts.push([cx - secInfo[i].secW / 2, secInfo[i].headerCy]);
-      rightPts.push([cx + secInfo[i].secW / 2, secInfo[i].headerCy]);
-    }
-    const last = secInfo[secInfo.length - 1];
-    leftPts.push([cx - last.secW / 2 * 0.72, lastBottom]);
-    rightPts.push([cx + last.secW / 2 * 0.72, lastBottom]);
-    let d = 'M ' + leftPts[0][0] + ' ' + leftPts[0][1];
-    for (let i = 1; i < leftPts.length; i++) d += ' L ' + leftPts[i][0] + ' ' + leftPts[i][1];
-    for (let i = rightPts.length - 1; i >= 0; i--) d += ' L ' + rightPts[i][0] + ' ' + rightPts[i][1];
-    d += ' Z';
-    addPath(sc, d, 'none', 'none', 0, 0);
-    let dl = 'M ' + leftPts[0][0] + ' ' + leftPts[0][1];
-    for (let i = 1; i < leftPts.length; i++) dl += ' L ' + leftPts[i][0] + ' ' + leftPts[i][1];
-    addPath(sc, dl, 'none', brand, 1.2, S.theme === 'dark' ? 0.45 : 0.32);
-    let dr = 'M ' + rightPts[0][0] + ' ' + rightPts[0][1];
-    for (let i = 1; i < rightPts.length; i++) dr += ' L ' + rightPts[i][0] + ' ' + rightPts[i][1];
-    addPath(sc, dr, 'none', brand, 1.2, S.theme === 'dark' ? 0.45 : 0.32);
-  }
-
-  /* ---- 主干与枝条（压在叶子上层的只有标题块）---- */
-  if (secInfo.length){
-    setTag(a.word, 'main', 'link');
-    addLine(sc, cx, bannerBottom, cx, secInfo[secInfo.length - 1].headerCy, brand, 2.2, null, 0.5);
-    setTag(null);
+    let fromY = bannerBottom + 4;
     for (let i = 0; i < secInfo.length; i++){
       const si = secInfo[i];
-      if (si.centers.length){
-        const minX = Math.min.apply(null, si.centers);
-        const maxX = Math.max.apply(null, si.centers);
-        addLine(sc, minX, si.headerCy, maxX, si.headerCy, si.col.stroke, 1.6, null, 0.95);
-        for (let j = 0; j < si.rowTops.length; j++){
-          const rt = si.rowTops[j];
-          for (let k = 0; k < rt.count; k++){
-            const ccx = rt.startX + k * (rt.lw + rt.gap) + rt.lw / 2;
-            setTag(rt.words && rt.words[k], si.kind, 'link');
-            addLine(sc, ccx, si.headerCy, ccx, rt.y - 2, si.col.stroke, 1.1, null, 0.6);
-            setTag(null);
+      setTag(a.word, 'main', 'link');
+      addPath(sc, branchPath(cx, fromY, si.headX, si.headerTop - 3), 'none', brand, 1.6, 0.34);
+      setTag(null);
+      fromY = si.bottom - M.gap * 0.6;
+    }
+    for (let i = 0; i < secInfo.length; i++){
+      const si = secInfo[i];
+      const headBottom = si.headerCy + si.chipH / 2;
+      for (let r = 0; r < si.rowTops.length; r++){
+        const rt = si.rowTops[r];
+        for (let k = 0; k < rt.spots.length; k++){
+          const sp = rt.spots[k];
+          let x1, y1;
+          if (r === 0){ x1 = si.headX; y1 = headBottom; }
+          else {
+            const prev = si.rowTops[r - 1].spots;
+            let best = prev[0];
+            for (let q = 1; q < prev.length; q++){
+              if (Math.abs(prev[q].x - sp.x) < Math.abs(best.x - sp.x)) best = prev[q];
+            }
+            x1 = best.x; y1 = best.y + best.h - 2;
           }
+          setTag(sp.word, si.kind, 'link');
+          addPath(sc, branchPath(x1, y1, sp.x, sp.y - 3), 'none', si.col.stroke, 1.25, 0.7);
+          setTag(null);
         }
       }
-      addRect(sc, cx - si.chipW / 2, si.headerTop, si.chipW, si.chipH, si.chipH / 2, si.col.head, si.col.stroke, 1.2);
-      addText(sc, cx, si.headerTop + si.chipH / 2 + M.secHead * 0.36, si.title, M.secHead, 700, si.col.headText, 'middle');
+      addRect(sc, si.headX - si.chipW / 2, si.headerTop, si.chipW, si.chipH, si.chipH / 2, si.col.head, si.col.stroke, 1.2);
+      addText(sc, si.headX, si.headerTop + si.chipH / 2 + M.secHead * 0.36, si.title, M.secHead, 700, si.col.headText, 'middle');
     }
   }
 
-  /* ---- 图例（含易混词与词频热度分档） ---- */
-  let ly = lastBottom + M.gap * 1.2;
+  /* ---- 图例：树内只保留一行色标，完整说明移入可折叠的 HTML ---- */
+  let ly = lastBottom + M.gap * 1.1;
   const legendRows = [
     [['同根词族', pal.fam], ['近义词', pal.syn], ['反义词', pal.ant]],
     [['复合词', pal.comp], ['同音易混', pal.homo], ['易混词', pal.conf]]
   ];
-  window.__legendSwatches = legendRows.reduce(function(acc,row){ return acc.concat(row.map(function(it){ return { label: it[0], fill: it[1].fill, stroke: it[1].stroke }; })); }, []);
+  const flatLegend = legendRows.reduce(function(acc,row){ return acc.concat(row); }, []);
+  window.__legendSwatches = flatLegend.map(function(it){ return { label: it[0], fill: it[1].fill, stroke: it[1].stroke }; });
   window.__freqTierLabels = FREQ_TIERS.map(function(t){ return t.label; });
-  const legendW = Math.min(W * 0.94, 660);
-  const legendH = M.legend * 7.0;
+  const legendW = Math.min(W * 0.94, 720);
+  const legendH = M.legend * 3.5;
   addRect(sc, cx - legendW / 2, ly, legendW, legendH, 12, 'none', pal.line, 1);
-  let rowTop = ly + M.legend * 1.5;
-  for (let ri = 0; ri < legendRows.length; ri++){
-    const items = legendRows[ri];
-    let totalW = 0;
-    for (let i = 0; i < items.length; i++) totalW += M.legend * 1.7 + tw(items[i][0], M.legend, 400) + M.legend * 1.6;
-    let lx = cx - totalW / 2 + M.legend * 0.2;
-    for (let i = 0; i < items.length; i++){
-      const it = items[i];
-      addRect(sc, lx, rowTop - M.legend * 0.92, M.legend * 1.25, M.legend * 1.25, 4, it[1].fill, it[1].stroke, 1);
-      addText(sc, lx + M.legend * 1.7, rowTop, it[0], M.legend, 400, pal.legendText, 'start');
-      lx += M.legend * 1.7 + tw(it[0], M.legend, 400) + M.legend * 1.6;
-    }
-    rowTop += M.legend * 1.75;
+  const sw = M.legend * 1.1;
+  const unit = sw + M.legend * 0.45 + tw('同音易混', M.legend * 0.88, 400) + M.legend * 0.9;
+  let lx = cx - (flatLegend.length * unit - M.legend * 0.9) / 2;
+  const lyMid = ly + legendH / 2;
+  for (let i = 0; i < flatLegend.length; i++){
+    const it = flatLegend[i];
+    addRect(sc, lx, lyMid - sw / 2, sw, sw, 3, it[1].fill, it[1].stroke, 1);
+    addText(sc, lx + sw + M.legend * 0.45, lyMid + M.legend * 0.32, it[0], M.legend * 0.88, 400, pal.legendText, 'start');
+    lx += unit;
   }
-  /* 词频热度四档示意 */
-  const tierTitle = '词频热度（色块越深 = 越常用）：';
-  let tx = cx - (tw(tierTitle, M.legend * 0.92, 400) + FREQ_TIERS.length * (M.legend * 2.6)) / 2;
-  addText(sc, tx, rowTop, tierTitle, M.legend * 0.92, 400, pal.legendText, 'start');
-  tx += tw(tierTitle, M.legend * 0.92, 400) + M.legend * 0.4;
-  for (let i = 0; i < FREQ_TIERS.length; i++){
-    const sw = M.legend * 1.15;
-    const fl = hexMix(pal.fam.fill, pal.fam.stroke, FREQ_TIERS[i].mix);
-    addRect(sc, tx, rowTop - M.legend * 0.88, sw, sw, 3, fl, pal.fam.stroke, 1);
-    addText(sc, tx + sw + M.legend * 0.28, rowTop, FREQ_TIERS[i].label, M.legend * 0.82, 400, pal.legendText, 'start');
-    tx += sw + M.legend * 0.28 + tw(FREQ_TIERS[i].label, M.legend * 0.82, 400) + M.legend * 0.7;
-  }
-  const relEmpty = (!a.syn || !a.syn.length) && (!a.ant || !a.ant.length);
-  let noteY = ly + legendH + M.legend * 1.9;
-  const note1 = '点单词发音 · 点卡片空白或右上角 ↗ 以该词重新生根';
-  addText(sc, cx, noteY, note1, M.legend * 0.94, 400, pal.legendText, 'middle', 0.85);
-  noteY += M.legend * 1.7;
-  if (relEmpty){
-    addText(sc, cx, noteY, 'DictionaryAPI 未收录该词的英文近义/反义（专业术语或不常用义），近反义层留空，未用形近词充数',
-      M.legend * 0.9, 400, pal.legendText, 'middle', 0.85);
-    noteY += M.legend * 1.7;
-  }
-  const note = '每片叶子均为 英文 ＋ 音标 ＋ 中文；词库未收录的英文近义词只显示英文';
-  addText(sc, cx, noteY, note, M.legend * 0.94, 400, pal.legendText, 'middle', 0.85);
-  const h = noteY + M.legend * 1.1;
+  const noteY = ly + legendH + M.legend * 1.5;
+  addText(sc, cx, noteY, '点单词发音 · 点卡片空白或 ↗ 以该词重新生根',
+    M.legend * 0.92, 400, pal.legendText, 'middle', 0.9);
+  const h = noteY + M.legend * 0.9;
 
-  return { sc: sc, h: h };
+  return { sc: sc, h: h, secInfo: secInfo };
 }
 
 /* ============ 13 卡片绘制 ============ */
@@ -2738,11 +2765,23 @@ function buildScene(words, opt){
       }
     } else {
       let maxH = 0;
+      const trees = [];
       for (let i = 0; i < 2; i++){
         const tree = layoutTree(analyses[i], { w: innerW, pal: pal, M: M, bannerMax: innerW * 0.98,
           accent: tint[i].a, brand: tint[i].w });
+        trees.push(tree);
         mergeScene(sc, tree.sc, 40 + i * (innerW + 20), y);
         maxH = Math.max(maxH, tree.h);
+      }
+      /* PK：在对应层级之间画对照弧，让「比较」本身可见 */
+      const pairs = Math.min(trees[0].secInfo.length, trees[1].secInfo.length);
+      for (let i = 0; i < pairs; i++){
+        const A = trees[0].secInfo[i], B = trees[1].secInfo[i];
+        const x1 = 40 + A.headX + A.chipW / 2 + 8;
+        const x2 = 40 + innerW + 20 + B.headX - B.chipW / 2 - 8;
+        const y1 = y + A.headerCy, y2 = y + B.headerCy;
+        addPath(sc, branchPath(x1, y1, x2, y2), 'none', pal.line, 1.2, 0.55);
+        addText(sc, (x1 + x2) / 2, (y1 + y2) / 2 - 7, '对照', 11.5, 400, pal.legendText, 'middle', 0.8);
       }
       y += maxH + 10;
     }
@@ -2957,8 +2996,14 @@ function sceneToSVG(sc){
     const key = it.nw || '';
     if (key !== open){
       closeIf();
-      if (key){ out.push('<g class="nd" data-w="' + esc(it.nw) + '">'); open = key; }
+      if (key){ out.push('<g class="nd" data-w="' + esc(it.nw) + '" data-k="' + esc(it.nk || '') + '">'); open = key; }
     }
+    const tf = function(){
+      if (it.rot && it.rcx != null){
+        return ' transform="rotate(' + it.rot.toFixed(2) + ' ' + it.rcx.toFixed(1) + ' ' + it.rcy.toFixed(1) + ')"';
+      }
+      return '';
+    };
     const attr = function(){
       let a = '';
       if (it.nw) a += ' data-w="' + esc(it.nw) + '"';
@@ -2970,11 +3015,11 @@ function sceneToSVG(sc){
     if (it.t === 'rect'){
       out.push('<rect x="' + it.x.toFixed(2) + '" y="' + it.y.toFixed(2) + '" width="' + it.w.toFixed(2) +
         '" height="' + it.h.toFixed(2) + '" rx="' + (it.r || 0) + '" fill="' + it.fill + '" stroke="' + it.stroke +
-        '" stroke-width="' + it.sw + '"' + (it.dash ? ' stroke-dasharray="' + it.dash + '"' : '') + attr() + '/>');
+        '" stroke-width="' + it.sw + '"' + (it.dash ? ' stroke-dasharray="' + it.dash + '"' : '') + attr() + tf() + '/>');
     } else if (it.t === 'text'){
       out.push('<text x="' + it.x.toFixed(2) + '" y="' + it.y.toFixed(2) + '" font-family=\'' + FONT_STACK +
         '\' font-size="' + it.size.toFixed(2) + '" font-weight="' + it.weight + '" fill="' + it.fill +
-        '" text-anchor="' + it.anchor + '" opacity="' + it.opacity + '"' + attr() + '>' + esc(it.text) + '</text>');
+        '" text-anchor="' + it.anchor + '" opacity="' + it.opacity + '"' + attr() + tf() + '>' + esc(it.text) + '</text>');
     } else if (it.t === 'line'){
       out.push('<line x1="' + it.x1.toFixed(2) + '" y1="' + it.y1.toFixed(2) + '" x2="' + it.x2.toFixed(2) +
         '" y2="' + it.y2.toFixed(2) + '" stroke="' + it.stroke + '" stroke-width="' + it.sw + '" opacity="' +
@@ -3016,6 +3061,13 @@ function paintScene(ctx, sc, cw, ch, pal){
   for (let i = 0; i < sc.items.length; i++){
     const it = sc.items[i];
     ctx.globalAlpha = it.opacity == null ? 1 : it.opacity;
+    const rotated = !!(it.rot && it.rcx != null);
+    if (rotated){
+      ctx.save();
+      ctx.translate(it.rcx, it.rcy);
+      ctx.rotate(it.rot * Math.PI / 180);
+      ctx.translate(-it.rcx, -it.rcy);
+    }
     if (it.t === 'rect'){
       if (it.fill !== 'none' || it.stroke !== 'none'){
         roundRectPath(ctx, it.x, it.y, it.w, it.h, it.r || 0);
@@ -3041,6 +3093,7 @@ function paintScene(ctx, sc, cw, ch, pal){
       if (it.fill && it.fill !== 'none'){ ctx.fillStyle = it.fill; ctx.fill(p); }
       if (it.stroke && it.stroke !== 'none'){ ctx.strokeStyle = it.stroke; ctx.lineWidth = it.sw; ctx.stroke(p); }
     }
+    if (rotated) ctx.restore();
   }
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -3398,10 +3451,60 @@ function showStatus(msg, kind){
   el.status.textContent = msg || '';
   el.status.className = 'status' + (kind ? ' ' + kind : '');
 }
+function renderLegend(){
+  const box = $('legendBox'), grid = $('legendGrid');
+  if (!box || !grid) return;
+  const sw = window.__legendSwatches || [];
+  if (!sw.length){ box.style.display = 'none'; return; }
+  let html = sw.map(function(it){
+    return '<span class="lgItem"><i class="lgSwatch" style="background:' + it.fill + ';border-color:' + it.stroke +
+      '"></i>' + it.label + '</span>';
+  }).join('');
+  const pal = PAL[S.theme];
+  html += (window.__freqTierLabels || []).map(function(label, i){
+    const fl = hexMix(pal.fam.fill, pal.fam.stroke, FREQ_TIERS[i].mix);
+    return '<span class="lgItem"><i class="lgSwatch" style="background:' + fl + ';border-color:' +
+      pal.fam.stroke + '"></i>' + label + '</span>';
+  }).join('');
+  html += '<span class="lgItem">词频色块越深 = 越常用</span>';
+  grid.innerHTML = html;
+  box.style.display = 'block';
+}
 function renderEmpty(){
-  el.host.innerHTML = '<div class="empty">在上方输入任意英文单词，生成上宽下窄的漏斗形单词树与全中文解析卡片。<br>点树上任意单词可发音，点卡片空白或 ↗ 可把该词重新生根。</div>';
+  const box = $('legendBox');
+  if (box) box.style.display = 'none';
+  el.host.innerHTML = '<div class="empty"><div class="emptyTree">' +
+    '<svg viewBox="0 0 210 130" role="img" aria-label="单词树示意">' +
+    '<path d="M105 34 C105 52 70 52 40 80 M105 34 C105 54 105 56 105 80 M105 34 C105 52 140 52 170 80" ' +
+    'fill="none" stroke="var(--brand)" stroke-width="1.2" opacity="0.45"/>' +
+    '<rect x="68" y="10" width="74" height="26" rx="9" fill="var(--panel)" stroke="var(--brand)"/>' +
+    '<text x="105" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">word</text>' +
+    '<rect x="10" y="80" width="60" height="38" rx="9" fill="var(--panel)" stroke="var(--brand)"/>' +
+    '<rect x="75" y="84" width="60" height="38" rx="9" fill="var(--panel)" stroke="var(--brand)"/>' +
+    '<rect x="140" y="80" width="60" height="38" rx="9" fill="var(--panel)" stroke="var(--brand)"/>' +
+    '<text x="40" y="104" text-anchor="middle" font-size="11" fill="var(--muted)">family</text>' +
+    '<text x="105" y="108" text-anchor="middle" font-size="11" fill="var(--muted)">synonym</text>' +
+    '<text x="170" y="104" text-anchor="middle" font-size="11" fill="var(--muted)">antonym</text>' +
+    '</svg>' +
+    '<div class="lead">输入一个英文单词，看它如何长出词族</div>' +
+    '<div class="sub">点词发音 · 点卡片右上 ↗ 可把该词重新生根</div>' +
+    '<div class="picks">' +
+    '<button class="sample" data-w="beauty">beauty</button>' +
+    '<button class="sample" data-w="power">power</button>' +
+    '<button class="sample" data-w="light">light</button>' +
+    '<button class="sample" data-w="run">run</button>' +
+    '</div></div></div>';
+  el.host.querySelectorAll('.sample').forEach(function(s){
+    s.addEventListener('click', function(){
+      el.in1.value = s.getAttribute('data-w');
+      state.path = [el.in1.value];
+      run({});
+    });
+  });
 }
 function renderError(words, missing){
+  const box = $('legendBox');
+  if (box) box.style.display = 'none';
   el.host.innerHTML = '<div class="empty err"><b>词库未收录 ' + missing.join('、') + '</b><br>本地离线词库共 ' + bankSizeText() + ' 个词（简中释义），未包含该词。建议：① 检查拼写；② 换用该词的词干形式，如 ' +
     (missing[0] || '').slice(0, Math.max(3, (missing[0] || '').length - 2)) + '；③ 试试点选下方示例词。</div>';
   window.__missing = missing.slice();
@@ -3554,6 +3657,7 @@ function run(opts){
       const sc = buildScene(words, state.viewportCompact ? { cols: 1 } : {});
       el.host.innerHTML = sceneToSVG(sc);
       bindSVG();
+      renderLegend();
       // headless 取证钩子：&click=<词> 触发真实的节点点击（重新生根），&hover=<词> 触发真实 mouseenter
       if (window.__clickReq){
         const cw = window.__clickReq; window.__clickReq = null;
