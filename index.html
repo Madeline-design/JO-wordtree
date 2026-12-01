@@ -259,6 +259,7 @@ html[data-theme="dark"] .qFeed.bad{color:#FF9B8A}
 #extractIn:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,212,0,.28)}
 </style>
 <script src="wordnet-data.js"></script>
+<script src="tatoeba-data.js"></script>
 </head>
 <body data-theme="light">
 <div class="shell">
@@ -271,6 +272,7 @@ html[data-theme="dark"] .qFeed.bad{color:#FF9B8A}
       <span class="badge">单文件可离线</span>
       <span class="badge">可安装到桌面（PWA）</span>
       <span class="badge">WordNet 英英释义 · 词义关系</span>
+      <span class="badge">真实例句：Tatoeba（CC BY）</span>
     </div>
     <div class="row">
       <div class="tabs">
@@ -1761,7 +1763,9 @@ function analyze(word){
     /* v7：WordNet 英英释义 / 例句 / 上位词（普林斯顿 WordNet 3.0，按使用频率选最常见义） */
     wnGloss: (typeof WN_GLOSS !== 'undefined' && WN_GLOSS[w]) ? WN_GLOSS[w] : '',
     wnEx: (typeof WN_EX !== 'undefined' && WN_EX[w]) ? WN_EX[w] : '',
-    wnHyper: (typeof WN_HYPER !== 'undefined' && WN_HYPER[w]) ? WN_HYPER[w].slice() : []
+    wnHyper: (typeof WN_HYPER !== 'undefined' && WN_HYPER[w]) ? WN_HYPER[w].slice() : [],
+    /* v8：Tatoeba 真实例句（CC BY 2.0，每词最多 3 条） */
+    tatEx: (typeof TAT_EX !== 'undefined' && TAT_EX[w]) ? TAT_EX[w].slice() : []
   };
   res.sections = buildSections(res);
   return res;
@@ -2792,7 +2796,7 @@ function buildScene(words, opt){
 
   y += 24;
   addLine(sc, 40, y - 8, W - 40, y - 8, pal.line, 1);
-  addText(sc, W / 2, y + 10, '单词树 · 简中释义：ECDICT（MIT）· 英英释义 / 近义词 / 上位词：WordNet 3.0（Princeton）· 同根词族由构词规则校验', 11.5, 400, pal.legendText, 'middle', 0.8);
+  addText(sc, W / 2, y + 10, '单词树 · 简中释义：ECDICT（MIT）· 英英释义 / 近义词 / 上位词：WordNet 3.0（Princeton）· 例句：Tatoeba（CC BY 2.0）', 11.5, 400, pal.legendText, 'middle', 0.8);
   y += 26;
 
   sc.h = y;
@@ -2870,6 +2874,9 @@ function cardsFor(a, M, pal){
     blocks: [{ type: 'line', text: a.hook, size: M.cardBody }]
   });
   const exBlocks = [];
+  const tat = a.tatEx || [];
+  let tatShown = 0;
+  /* 1) 人工精选例句（质量最高，优先展示） */
   if (a.examples.length){
     for (let i = 0; i < a.examples.length; i++){
       const ex = a.examples[i];
@@ -2878,14 +2885,27 @@ function cardsFor(a, M, pal){
       const an = annotateEn(ex.en);
       if (an) exBlocks.push({ type: 'line', text: '中释：' + an, size: M.cardBody * 0.95, color: 'sub', mt: 3 });
     }
-  } else if (a.wnEx){
+  }
+  /* 2) Tatoeba 真实例句，补足到约 3 条（词库里常见词优先命中） */
+  const wantTat = a.examples.length ? Math.max(0, 3 - a.examples.length) : 3;
+  for (let ti = 0; ti < tat.length && ti < wantTat; ti++){
+    const tx = tat[ti];
+    exBlocks.push({ type: 'line', text: tx, size: M.cardBody, bold: true, hl: a.word, mt: exBlocks.length ? 8 : 0 });
+    exBlocks.push({ type: 'line', text: '▶ 点此朗读整句（逐词高亮）', size: M.cardBody * 0.88, color: 'brand', mt: 3, say: tx });
+    const an = annotateEn(tx);
+    if (an) exBlocks.push({ type: 'line', text: '中释：' + an, size: M.cardBody * 0.95, color: 'sub', mt: 3 });
+    tatShown++;
+  }
+  /* 3) WordNet 兜底 */
+  if (!exBlocks.length && a.wnEx){
     exBlocks.push({ type: 'line', text: a.wnEx, size: M.cardBody, bold: true, hl: a.word, mt: 0 });
     exBlocks.push({ type: 'line', text: '▶ 点此朗读整句（逐词高亮）', size: M.cardBody * 0.88, color: 'brand', mt: 3, say: a.wnEx });
     exBlocks.push({ type: 'line', text: '例句取自 WordNet 3.0 释义中的用法例句。', size: M.cardBody * 0.9, color: 'sub', mt: 3 });
-  } else {
+  } else if (!exBlocks.length){
     exBlocks.push({ type: 'line', text: '离线词库未收录该词的英文例句，本节留空：不生成模板句、不编造例句。',
       size: M.cardBody, mt: 0 });
   }
+  if (tatShown) exBlocks.push({ type: 'line', text: '以上部分例句来自 Tatoeba（CC BY 2.0，真实语料）。', size: M.cardBody * 0.85, color: 'sub', mt: 7 });
   cards.push({ title: '例句精析', blocks: exBlocks });
 
   const confBlocks = [];

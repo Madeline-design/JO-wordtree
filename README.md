@@ -22,6 +22,7 @@
 | --- | --- | --- |
 | 中文释义、音标、词性、词频、词形变化、考级标签、一词多义 | [ECDICT](https://github.com/skywind3000/ECDICT) | MIT |
 | 英英释义、近义词、上位词、用法例句 | [WordNet 3.0](https://wordnet.princeton.edu/)（Princeton University） | WordNet License |
+| 真实例句（每词最多 3 条） | [Tatoeba](https://tatoeba.org/) | CC BY 2.0 FR |
 | 精选例句、近反义兜底、固定搭配、词源小考 | 人工整理 | 随项目共享 |
 
 > 完整版权声明见 [NOTICE.md](./NOTICE.md)。WordNet 的版权归普林斯顿大学所有，本项目保留其原始声明（见 `wordnet-data.js` 头部与 NOTICE.md）。

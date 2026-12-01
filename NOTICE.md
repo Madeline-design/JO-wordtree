@@ -45,6 +45,12 @@
   28 any associated documentation shall at all times remain with  
   29 Princeton University and LICENSEE agrees to preserve same.  
 
-## 3. 人工整理内容
+## 3. Tatoeba 例句
+
+- 项目：https://tatoeba.org/
+- 许可：CC BY 2.0 FR（署名）
+- 用途：每个词的英文真实例句（每词最多 3 条），用于「例句精析」。
+
+## 4. 人工整理内容
 
 精选例句、近反义兜底表、固定搭配、词源小考等为人工整理，随本项目共享。
